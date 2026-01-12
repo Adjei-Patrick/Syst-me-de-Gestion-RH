@@ -1,0 +1,744 @@
+// Prisma Schema for AGROCI RH System
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// UTILISATEURS ET AUTHENTIFICATION
+// ============================================
+
+model User {
+  id                    String    @id @default(uuid())
+  matricule             String    @unique
+  email                 String    @unique
+  passwordHash          String?   // NULL si authentification LDAP uniquement
+  nom                   String
+  prenoms               String
+  genre                 Genre?
+  dateNaissance         DateTime?
+  age                   Int?
+  lieuNaissance         String?
+  nationalite           String?
+  adresseGeographique   String?
+  situationMatrimoniale SituationMatrimoniale?
+  nombreEnfants         Int?      @default(0)
+  nombreEnfantsLegal    Int?      @default(0)
+  photoProfile          String?
+  statutCompte          StatutCompte @default(ACTIF)
+  premiereConnexion     Boolean   @default(true)
+  derniereMiseAJour     DateTime  @updatedAt
+  createdAt             DateTime  @default(now())
+  lastLoginAt           DateTime?
+
+  // Relations
+  profile               UserProfile?
+  contactsUrgence       EmergencyContact[]
+  positions             UserPosition[]
+  roles                 UserRole[]
+  soldesConge           LeaveBalance[]
+  demandesAbsence       AbsenceRequest[]
+  validations           RequestValidation[]
+  evaluationsRecues     Evaluation[]       @relation("EvaluatedUser")
+  evaluationsDonnees    Evaluation[]       @relation("EvaluatorUser")
+  notifications         Notification[]
+  auditLogs             AuditLog[]
+  
+  // Relations hiérarchiques
+  hierarchieEmploye       Hierarchy[]        @relation("Employee")
+  hierarchieSuperieur     Hierarchy[]        @relation("DirectManager")
+  hierarchieDirecteur     Hierarchy[]        @relation("DepartmentDirector")
+  hierarchieResponsable   Hierarchy[]        @relation("ServiceManager")
+  historiqueActions       RequestHistory[]
+  
+  // Relations demandes d'inscription
+  demandesInscriptionValidees RegistrationRequest[] @relation("RegistrationValidator")
+  compteInscrit               RegistrationRequest?  @relation("RegisteredUser")
+
+  @@index([email])
+  @@index([matricule])
+  @@map("users")
+}
+
+model UserProfile {
+  id                    String    @id @default(uuid())
+  userId                String    @unique
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  numeroCnps            String?
+  diplomes              String?   // JSON array
+  adresseMail           String?
+  telPrincipal          String?   // Rendu optionnel pour permettre un remplissage progressif
+  telSecondaire         String?
+  telOptionnel          String?
+  
+  nomBanque             String?
+  numeroCompteBancaire  String?
+  
+  pointureChaussure     String?
+  tailleTeeShirt        TailleTeeShirt?
+  taillePantalon        String?
+  
+  naturePieceIdentite   TypePieceIdentite?
+  numeroPieceIdentite   String?
+  dateDelivrance        DateTime?
+  dateExpiration        DateTime?
+  paysDelivrance        String?
+  pieceJointeIdentite   String?   // URL fichier
+  
+  aNumeroCmu            Boolean   @default(false)
+  raisonNumeroCmu       RaisonCMU?
+  certificatResidence   String?   // URL fichier
+  
+  dateCompletProfil     DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@map("user_profiles")
+}
+
+model EmergencyContact {
+  id                    String    @id @default(uuid())
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  nom                   String
+  prenom                String
+  lienFiliation         LienFiliation
+  situationGeographique String
+  quartier              String?
+  numeroTelephone       String
+  ordrePriorite         Int       // 1 ou 2
+  
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("emergency_contacts")
+}
+
+// ============================================
+// STRUCTURE ORGANISATIONNELLE
+// ============================================
+
+model Position {
+  id                String    @id @default(uuid())
+  nomPoste          String
+  description       String?
+  departement       String
+  service           String?
+  niveauHierarchique Int      // 1 (exécution) à 10 (direction)
+  
+  userPositions     UserPosition[]
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@unique([nomPoste, departement])
+  @@map("positions")
+}
+
+model UserPosition {
+  id                String    @id @default(uuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  positionId        String
+  position          Position  @relation(fields: [positionId], references: [id])
+  
+  dateDebut         DateTime
+  dateFin           DateTime?
+  estActuel         Boolean   @default(true)
+  
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@unique([userId, positionId])
+  @@index([userId, estActuel])
+  @@map("user_positions")
+}
+
+model Role {
+  id                String    @id @default(uuid())
+  nomRole           RoleType  @unique
+  description       String?
+  permissions       Json      // Tableau de permissions
+  
+  userRoles         UserRole[]
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@map("roles")
+}
+
+model UserRole {
+  id                String    @id @default(uuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roleId            String
+  role              Role      @relation(fields: [roleId], references: [id])
+  
+  dateAttribution   DateTime  @default(now())
+  estActif          Boolean   @default(true)
+  
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@unique([userId, roleId])
+  @@index([userId, estActif])
+  @@map("user_roles")
+}
+
+model Hierarchy {
+  id                    String    @id @default(uuid())
+  employeId             String
+  employe               User      @relation("Employee", fields: [employeId], references: [id])
+  
+  // Responsable de service (optionnel)
+  responsableServiceId  String?
+  responsableService    User?     @relation("ServiceManager", fields: [responsableServiceId], references: [id])
+  
+  // Supérieur hiérarchique direct (optionnel)
+  superieurDirectId     String?
+  superieurDirect       User?     @relation("DirectManager", fields: [superieurDirectId], references: [id])
+  
+  // Directeur de département/direction (optionnel)
+  directeurDepartementId String?
+  directeurDepartement  User?     @relation("DepartmentDirector", fields: [directeurDepartementId], references: [id])
+  
+  dateDebut             DateTime
+  dateFin               DateTime?
+  estActuel             Boolean   @default(true)
+  
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@unique([employeId, estActuel])
+  @@index([employeId, estActuel])
+  @@map("hierarchies")
+}
+
+// ============================================
+// GESTION DES ABSENCES/CONGÉS
+// ============================================
+
+model AbsenceType {
+  id                    String    @id @default(uuid())
+  code                  String    @unique
+  libelle               String
+  description           String?
+  necessiteJustificatif Boolean   @default(false)
+  deduitSalaire         Boolean   @default(false)
+  nombreJoursMax        Int?
+  couleurAffichage      String    @default("#4CAF50")
+  estActif              Boolean   @default(true)
+  
+  demandesAbsence       AbsenceRequest[]
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@map("absence_types")
+}
+
+model AbsenceRequest {
+  id                    String    @id @default(uuid())
+  numeroDemande         String    @unique // Format: ABS-YYYYMMDD-XXXX
+  
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id])
+  typeAbsenceId         String
+  typeAbsence           AbsenceType @relation(fields: [typeAbsenceId], references: [id])
+  
+  dateDebut             DateTime
+  heureDebut            String?   // Format HH:mm
+  dateFin               DateTime
+  heureFin              String?   // Format HH:mm
+  dureeJours            Float
+  dureeHeures           Float?
+  
+  motif                 String?
+  commentairesEmploye   String?
+  fichiersJoints        Json?     // Array of file URLs
+  
+  statutGlobal          StatutDemande @default(BROUILLON)
+  
+  validations           RequestValidation[]
+  historique            RequestHistory[]
+  
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId, statutGlobal])
+  @@index([dateDebut, dateFin])
+  @@map("absence_requests")
+}
+
+model RequestValidation {
+  id                String    @id @default(uuid())
+  demandeId         String
+  demande           AbsenceRequest @relation(fields: [demandeId], references: [id], onDelete: Cascade)
+  
+  validateurId      String
+  validateur        User      @relation(fields: [validateurId], references: [id])
+  
+  niveauValidation  Int       // 1, 2, ou 3
+  roleValidateur    RoleValidateur
+  statut            StatutValidation @default(EN_ATTENTE)
+  
+  commentaires      String?
+  dateValidation    DateTime?
+  ordreValidation   Int
+  
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([demandeId, niveauValidation])
+  @@index([validateurId, statut])
+  @@map("request_validations")
+}
+
+model RequestHistory {
+  id                String    @id @default(uuid())
+  demandeId         String
+  demande           AbsenceRequest @relation(fields: [demandeId], references: [id], onDelete: Cascade)
+  
+  userId            String
+  user              User      @relation(fields: [userId], references: [id])
+  
+  action            ActionDemande
+  ancienStatut      StatutDemande?
+  nouveauStatut     StatutDemande?
+  commentaires      String?
+  adresseIp         String?
+  
+  dateAction        DateTime  @default(now())
+
+  @@index([demandeId])
+  @@map("request_histories")
+}
+
+model LeaveBalance {
+  id                String    @id @default(uuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  annee             Int
+  typeConge         String
+  joursAcquis       Float     @default(0)
+  joursPris         Float     @default(0)
+  joursRestants     Float     @default(0)
+  joursEnAttente    Float     @default(0)
+  
+  dateDerniereMaj   DateTime  @default(now())
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@unique([userId, annee, typeConge])
+  @@index([userId, annee])
+  @@map("leave_balances")
+}
+
+// ============================================
+// SYSTÈME D'ÉVALUATION
+// ============================================
+
+model EvaluationCampaign {
+  id                String    @id @default(uuid())
+  titre             String
+  description       String?
+  typePeriode       TypePeriode
+  annee             Int
+  periode           String    // Q1, Q2, Q3, Q4, S1, S2, ANNUEL
+  
+  dateDebut         DateTime
+  dateFin           DateTime
+  statut            StatutCampagne @default(PLANIFIEE)
+  
+  cible             String    @default("TOUS") // TOUS, DEPARTEMENT, SERVICE
+  criteresCible     Json?     // Filtres spécifiques
+  
+  questionnaires    Questionnaire[]
+  evaluations       Evaluation[]
+  
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([statut, dateDebut])
+  @@map("evaluation_campaigns")
+}
+
+model Questionnaire {
+  id                String    @id @default(uuid())
+  campagneId        String
+  campagne          EvaluationCampaign @relation(fields: [campagneId], references: [id], onDelete: Cascade)
+  
+  titre             String
+  description       String?
+  typeEvaluateur    TypeEvaluateur
+  ordreAffichage    Int       @default(0)
+  estObligatoire    Boolean   @default(true)
+  
+  questions         Question[]
+  evaluations       Evaluation[]
+  
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([campagneId])
+  @@map("questionnaires")
+}
+
+model Question {
+  id                String    @id @default(uuid())
+  questionnaireId   String
+  questionnaire     Questionnaire @relation(fields: [questionnaireId], references: [id], onDelete: Cascade)
+  
+  texteQuestion     String
+  typeReponse       TypeReponse
+  optionsReponse    Json?     // Pour CHOIX_UNIQUE, CHOIX_MULTIPLE, ECHELLE
+  estObligatoire    Boolean   @default(true)
+  ordreAffichage    Int       @default(0)
+  ponderation       Float     @default(1)
+  
+  reponses          Answer[]
+  
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([questionnaireId])
+  @@map("questions")
+}
+
+model Evaluation {
+  id                String    @id @default(uuid())
+  campagneId        String
+  campagne          EvaluationCampaign @relation(fields: [campagneId], references: [id], onDelete: Cascade)
+  
+  employeEvalueId   String
+  employeEvalue     User      @relation("EvaluatedUser", fields: [employeEvalueId], references: [id])
+  
+  evaluateurId      String
+  evaluateur        User      @relation("EvaluatorUser", fields: [evaluateurId], references: [id])
+  
+  questionnaireId   String
+  questionnaire     Questionnaire @relation(fields: [questionnaireId], references: [id])
+  
+  statut            StatutEvaluation @default(NON_COMMENCE)
+  dateDebut         DateTime?
+  dateSoumission    DateTime?
+  scoreTotal        Float?
+  commentairesGeneraux String?
+  
+  reponses          Answer[]
+  
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([campagneId, statut])
+  @@index([employeEvalueId])
+  @@map("evaluations")
+}
+
+model Answer {
+  id                String    @id @default(uuid())
+  evaluationId      String
+  evaluation        Evaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  
+  questionId        String
+  question          Question  @relation(fields: [questionId], references: [id])
+  
+  valeurReponse     String    // JSON pour réponses complexes
+  score             Float?
+  dateReponse       DateTime  @default(now())
+  
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([evaluationId])
+  @@map("answers")
+}
+
+// ============================================
+// NOTIFICATIONS
+// ============================================
+
+model Notification {
+  id                String    @id @default(uuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  type              TypeNotification
+  categorie         CategorieNotification
+  titre             String
+  message           String
+  lienAction        String?
+  
+  estLu             Boolean   @default(false)
+  dateEnvoi         DateTime  @default(now())
+  dateLecture       DateTime?
+  
+  metadata          Json?     // Données supplémentaires
+  
+  createdAt         DateTime  @default(now())
+
+  @@index([userId, estLu])
+  @@index([dateEnvoi])
+  @@map("notifications")
+}
+
+// ============================================
+// SYSTÈME & AUDIT
+// ============================================
+
+model SystemConfig {
+  id                String    @id @default(uuid())
+  cle               String    @unique
+  valeur            Json
+  description       String?
+  
+  dateModification  DateTime  @default(now())
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@map("system_configs")
+}
+
+model AuditLog {
+  id                String    @id @default(uuid())
+  userId            String?
+  user              User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  
+  action            String
+  tableAffectee     String
+  idEnregistrement  String
+  anciennesValeurs  Json?
+  nouvellesValeurs  Json?
+  
+  adresseIp         String?
+  userAgent         String?
+  dateAction        DateTime  @default(now())
+
+  @@index([userId])
+  @@index([tableAffectee, idEnregistrement])
+  @@index([dateAction])
+  @@map("audit_logs")
+}
+
+// ============================================
+// DEMANDES D'INSCRIPTION (SELF-REGISTRATION)
+// ============================================
+
+model RegistrationRequest {
+  id                    String    @id @default(uuid())
+  
+  // Informations personnelles
+  nom                   String
+  prenoms               String
+  email                 String    @unique
+  telephone             String?
+  dateNaissance         DateTime?
+  genre                 Genre?
+  
+  // Informations professionnelles (optionnelles à la soumission)
+  posteOccupe           String?
+  departementSouhaite   String?
+  
+  // Fichiers joints
+  cvUrl                 String?
+  lettreMotivationUrl   String?
+  autresDocumentsUrl    Json?     // Array de URLs
+  
+  // Statut de la demande
+  statut                StatutInscription @default(EN_ATTENTE)
+  commentairesDemandeur String?
+  
+  // Validation par RH
+  validateurId          String?
+  validateur            User?     @relation("RegistrationValidator", fields: [validateurId], references: [id])
+  commentairesRH        String?
+  dateValidation        DateTime?
+  
+  // Informations attribuées par RH (après validation)
+  matriculeAttribue     String?
+  roleAttribueId        String?
+  positionAttribueeId   String?
+  responsableServiceId  String?
+  superieurDirectId     String?
+  directeurDepartementId String?
+  
+  // Compte créé
+  userId                String?   @unique
+  userCree              User?     @relation("RegisteredUser", fields: [userId], references: [id])
+  
+  // Métadonnées
+  dateCreation          DateTime  @default(now())
+  dateTraitement        DateTime?
+  ipAddress             String?
+  userAgent             String?
+  
+  @@index([statut, dateCreation])
+  @@index([email])
+  @@index([validateurId])
+  @@map("registration_requests")
+}
+
+// ============================================
+// ENUMS
+// ============================================
+
+enum Genre {
+  HOMME
+  FEMME
+  AUTRE
+}
+
+enum SituationMatrimoniale {
+  CELIBATAIRE
+  MARIE
+  DIVORCE
+  VEUF
+  UNION_LIBRE
+}
+
+enum StatutCompte {
+  ACTIF
+  INACTIF
+  SUSPENDU
+  ARCHIVE
+}
+
+enum TailleTeeShirt {
+  XS
+  S
+  M
+  L
+  XL
+  XXL
+  XXXL
+}
+
+enum TypePieceIdentite {
+  CNI
+  ATTESTATION
+  CARTE_RESIDENT
+  PASSEPORT
+}
+
+enum RaisonCMU {
+  ABSENCE_ENROLEMENT
+  EN_COURS_ENROLEMENT
+}
+
+enum LienFiliation {
+  PERE
+  MERE
+  CONJOINT
+  ENFANT
+  FRERE
+  SOEUR
+  AMI
+  AUTRE
+}
+
+enum RoleType {
+  EMPLOYE
+  MANAGER
+  DIRECTEUR
+  RH
+  ADMIN
+}
+
+enum StatutDemande {
+  BROUILLON
+  EN_ATTENTE
+  EN_COURS
+  APPROUVEE
+  REJETEE
+  ANNULEE
+}
+
+enum StatutValidation {
+  EN_ATTENTE
+  APPROUVE
+  REJETE
+  MODIF_DEMANDEE
+}
+
+enum RoleValidateur {
+  SUPERIEUR_HIERARCHIQUE
+  DIRECTEUR_DEPARTEMENT
+  RH
+}
+
+enum ActionDemande {
+  CREATION
+  SOUMISSION
+  APPROBATION
+  REJET
+  MODIFICATION
+  ANNULATION
+  DEMANDE_MODIFICATION
+}
+
+enum TypePeriode {
+  TRIMESTRIEL
+  SEMESTRIEL
+  ANNUEL
+}
+
+enum StatutCampagne {
+  PLANIFIEE
+  EN_COURS
+  CLOTUREE
+}
+
+enum TypeEvaluateur {
+  AUTO_EVALUATION
+  EVALUATION_MANAGER
+  EVALUATION_360
+}
+
+enum TypeReponse {
+  TEXTE
+  TEXTE_LONG
+  NOMBRE
+  CHOIX_UNIQUE
+  CHOIX_MULTIPLE
+  ECHELLE
+  DATE
+  BOOLEAN
+}
+
+enum StatutEvaluation {
+  NON_COMMENCE
+  EN_COURS
+  TERMINEE
+  VALIDEE
+}
+
+enum TypeNotification {
+  EMAIL
+  IN_APP
+  SMS
+  PUSH
+}
+
+enum CategorieNotification {
+  DEMANDE_ABSENCE
+  VALIDATION
+  EVALUATION
+  SYSTEME
+  RAPPEL
+  INSCRIPTION
+}
+
+enum StatutInscription {
+  EN_ATTENTE
+  EN_COURS_TRAITEMENT
+  APPROUVEE
+  REJETEE
+}
+
+

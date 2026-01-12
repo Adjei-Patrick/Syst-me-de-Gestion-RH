@@ -1,0 +1,74 @@
+╔══════════════════════════════════════════════════════════════════╗
+║         ✅ ERREUR DATE CORRIGÉE !                            ║
+╚══════════════════════════════════════════════════════════════════╝
+
+❌ ERREUR RENCONTRÉE :
+   Invalid value for argument `dateNaissance`: 
+   premature end of input. Expected ISO-8601 DateTime.
+
+💡 CAUSE :
+   Le formulaire envoie la date au format : "2000-05-01"
+   Mais Prisma attend un DateTime complet : "2000-05-01T00:00:00.000Z"
+
+✅ CORRECTION APPLIQUÉE :
+   Fichier : backend/src/services/registration.service.ts (ligne 66)
+   
+   AVANT :
+   dateNaissance: data.dateNaissance,
+
+   APRÈS :
+   dateNaissance: data.dateNaissance ? new Date(data.dateNaissance) : undefined,
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🚀 POUR APPLIQUER LA CORRECTION :
+
+1️⃣ REDÉMARREZ le serveur backend
+   → Pressez Ctrl+C dans le terminal du backend
+   → Puis relancez : npm run dev
+   → Attendez : "✅ Database connected successfully"
+
+2️⃣ TESTEZ l'inscription
+   → Allez sur : http://localhost:3000/register
+   → Remplissez le formulaire avec :
+      • Nom : Test
+      • Prénom : Utilisateur
+      • Email : test-nouveau@example.com
+      • Date de naissance : 2000-05-01
+   → Soumettez
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎯 RÉSULTAT ATTENDU :
+
+   ✓ Plus d'erreur "Invalid DateTime"
+   ✓ L'inscription fonctionne correctement
+   ✓ La date de naissance est enregistrée
+   ✓ Redirection vers la page de succès
+   ✓ Notification envoyée aux RH
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+💡 ASTUCE :
+
+   Le champ "Date de naissance" est OPTIONNEL dans le formulaire.
+   Si vous ne voulez pas le remplir, laissez-le vide.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📝 NOTES TECHNIQUES :
+
+   La conversion `new Date(data.dateNaissance)` transforme :
+   • "2000-05-01" (string)
+   → Date object
+   → "2000-05-01T00:00:00.000Z" (ISO DateTime)
+
+   C'est le format attendu par Prisma pour les champs DateTime.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+
+
+
+

@@ -1,0 +1,166 @@
+╔══════════════════════════════════════════════════════════════════╗
+║        COMMANDES DE DÉMARRAGE - AGROCI RH                      ║
+║        Copiez-collez ces commandes dans vos terminaux          ║
+╚══════════════════════════════════════════════════════════════════╝
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🔧 CORRECTION DE L'ERREUR PRISMA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1️⃣ ARRÊTEZ le serveur backend actuel (Ctrl+C dans son terminal)
+
+2️⃣ Dans le terminal du backend, exécutez :
+
+cd backend
+npm install nodemailer @types/nodemailer
+npx prisma generate
+npm run dev
+
+✅ Attendez de voir : "✅ Database connected successfully"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🚀 DÉMARRAGE COMPLET (SI RIEN NE TOURNE)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+═══════════════════════════════════════════════════════════════════
+📋 TERMINAL 1 : BACKEND (Port 5000)
+═══════════════════════════════════════════════════════════════════
+
+Copiez-collez ces 4 lignes dans un terminal :
+
+cd backend
+npm install nodemailer @types/nodemailer
+npx prisma generate
+npm run dev
+
+✅ ATTENDEZ de voir :
+   ✅ Database connected successfully
+   🚀 Server running on port 5000
+
+⚠️ GARDEZ CE TERMINAL OUVERT !
+
+═══════════════════════════════════════════════════════════════════
+📋 TERMINAL 2 : FRONTEND (Port 3000)
+═══════════════════════════════════════════════════════════════════
+
+Ouvrez un NOUVEAU terminal et copiez-collez :
+
+cd frontend
+npm run dev
+
+✅ ATTENDEZ de voir :
+   ➜ Local: http://localhost:3000/
+
+⚠️ GARDEZ CE TERMINAL OUVERT AUSSI !
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🧪 TEST DE L'INSCRIPTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Ouvrez votre navigateur : http://localhost:3000/login
+
+2. Cliquez sur "Créez un compte" (lien vert en bas)
+
+3. Remplissez le formulaire :
+   - Nom : Test
+   - Prénom : Utilisateur
+   - Email : test@example.com
+   - Téléphone : +225 0123456789
+   - Poste : Développeur
+   - Département : IT
+
+4. Soumettez la demande
+   ✅ Page de confirmation devrait s'afficher
+
+5. Connectez-vous en RH :
+   - Email : rh@agroci.com
+   - Mot de passe : Rh@123456
+
+6. Allez sur "Demandes d'inscription"
+
+7. Cliquez sur "Traiter" et approuvez la demande :
+   - Matricule : TEST001
+   - Rôle : Employé
+   - Mot de passe : Cliquez sur "Générer"
+
+8. Déconnectez-vous et connectez-vous avec le nouveau compte :
+   - Email : test@example.com
+   - Mot de passe : (celui généré)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📧 CONFIGURATION EMAIL (OPTIONNEL)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Par défaut : MODE TEST (emails dans console)
+
+Pour activer les emails réels :
+
+1. Ouvrez : backend\.env
+
+2. Ajoutez (pour Gmail) :
+
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=votre-email@gmail.com
+SMTP_PASS=votre-mot-de-passe-application
+SMTP_SECURE=false
+SMTP_FROM_NAME=AGROCI RH
+SMTP_FROM_EMAIL=rh@agroci.com
+FRONTEND_URL=http://localhost:3000
+
+3. Pour Gmail, créez un mot de passe d'application :
+   https://myaccount.google.com/apppasswords
+
+4. Redémarrez le backend (Ctrl+C puis npm run dev)
+
+Plus de détails : backend\EMAIL_CONFIGURATION.md
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🔧 EN CAS DE PROBLÈME
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+❌ Port déjà utilisé :
+   netstat -ano | findstr :5000
+   taskkill /PID <numéro> /F
+
+❌ Base de données :
+   cd backend
+   npx prisma migrate dev
+
+❌ Erreurs persistantes :
+   Consultez : TROUBLESHOOTING.md
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📚 DOCUMENTATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📄 START_APPLICATION.md         - Démarrage détaillé
+📄 TROUBLESHOOTING.md            - Solutions aux erreurs
+📄 IMPLEMENTATION_COMPLETE.md    - Résumé de l'implémentation
+📄 EMAIL_CONFIGURATION.md        - Configuration SMTP détaillée
+📄 IMPLEMENTATION_SELF_REGISTRATION.md - Guide technique
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✅ CHECKLIST
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Avant de tester :
+
+☐ Backend tourne sur http://localhost:5000
+☐ Frontend tourne sur http://localhost:3000
+☐ PostgreSQL est démarré
+☐ Nodemailer installé (npm list nodemailer)
+☐ Client Prisma généré (npx prisma generate)
+☐ Fichier .env existe dans backend/
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎉 FÉLICITATIONS ! Vous êtes prêt à utiliser AGROCI RH ! 🚀
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+
+
+
+

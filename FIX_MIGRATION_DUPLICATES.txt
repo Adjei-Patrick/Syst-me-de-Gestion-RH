@@ -1,0 +1,130 @@
+╔══════════════════════════════════════════════════════════════════╗
+║   ⚠️  AVERTISSEMENT MIGRATION PRISMA - Contraintes Uniques   ║
+╚══════════════════════════════════════════════════════════════════╝
+
+🔴 PROBLÈME :
+   Prisma veut ajouter des contraintes uniques sur :
+   • hierarchies : [employeId, estActuel]
+   • positions : [nomPoste, departement]
+   • user_positions : [userId, positionId]
+
+   Si des doublons existent, la migration échouera.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ SOLUTION 1 : NETTOYER LES DOUBLONS (Recommandé)
+
+📋 Étapes :
+
+1️⃣ ANNULEZ la migration en cours
+   → Tapez "n" ou "no" dans le terminal
+
+2️⃣ NETTOYEZ les doublons
+   Copiez-collez ces 2 lignes :
+
+   cd backend
+   node ../CLEAN_DUPLICATES_BEFORE_MIGRATION.js
+
+   ✅ Attendez de voir : "✅ Nettoyage terminé avec succès !"
+
+3️⃣ APPLIQUEZ la migration
+   
+   npx prisma migrate dev --name add_registration_request
+
+   → Cette fois, tapez "y" ou "yes" pour accepter
+
+4️⃣ GÉNÉREZ le client Prisma
+
+   npx prisma generate
+
+5️⃣ RELANCEZ le serveur
+
+   npm run dev
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ SOLUTION 2 : FORCER LA MIGRATION (Plus rapide mais brutal)
+
+📋 Si vous acceptez de perdre les doublons :
+
+1️⃣ TAPEZ "y" ou "yes" dans le terminal actuel
+   → Prisma supprimera automatiquement les doublons
+
+2️⃣ GÉNÉREZ le client Prisma
+
+   npx prisma generate
+
+3️⃣ RELANCEZ le serveur
+
+   npm run dev
+
+⚠️ ATTENTION : Cette méthode peut supprimer des données !
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ SOLUTION 3 : UTILISER DB PUSH (Sans migration)
+
+📋 Alternative sans créer de fichier de migration :
+
+1️⃣ ANNULEZ la migration en cours
+   → Tapez "n" ou "no"
+
+2️⃣ UTILISEZ db push
+
+   npx prisma db push
+
+   → Acceptez les changements (y/yes)
+
+3️⃣ GÉNÉREZ le client Prisma
+
+   npx prisma generate
+
+4️⃣ RELANCEZ le serveur
+
+   npm run dev
+
+💡 db push force directement le schema sans créer de migration.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎯 RECOMMANDATION :
+
+Pour une base de données de DÉVELOPPEMENT :
+→ Utilisez SOLUTION 2 ou 3 (plus rapide)
+
+Pour une base de données de PRODUCTION :
+→ Utilisez SOLUTION 1 (plus sûr)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+💡 POURQUOI CES CONTRAINTES ?
+
+Les contraintes uniques empêchent :
+• Un employé d'avoir 2 hiérarchies actuelles (estActuel=true)
+• Deux positions identiques (même nom + département)
+• Un utilisateur d'avoir 2 fois la même position
+
+C'est normal et souhaitable pour la cohérence des données !
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🧪 APRÈS LA MIGRATION :
+
+1. Testez l'inscription : http://localhost:3000/register
+2. Vérifiez qu'il n'y a plus d'erreur 400
+3. Créez une demande d'inscription pour tester
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📚 FICHIERS CRÉÉS :
+
+• CLEAN_DUPLICATES_BEFORE_MIGRATION.js (script de nettoyage)
+• Ce fichier (FIX_MIGRATION_DUPLICATES.txt)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+
+
+
+

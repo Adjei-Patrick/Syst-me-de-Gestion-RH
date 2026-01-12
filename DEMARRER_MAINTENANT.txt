@@ -1,0 +1,84 @@
+========================================
+  PROBLEMES CORRIGES ! PRET A DEMARRER
+========================================
+
+J'ai corrige les erreurs :
+✓ postcss.config.js (erreur de syntaxe ES6 -> CommonJS)
+✓ Base de donnees OK (rh_agroci connectee)
+✓ Backend fonctionne (port 5000)
+
+========================================
+  DEMARRER L'APPLICATION MAINTENANT
+========================================
+
+ETAPE 1 : Ouvrir 2 terminaux PowerShell
+
+ETAPE 2 : Terminal 1 - Backend
+------------------------------
+cd C:\Users\P.ADJEI\Documents\Perso\RH\backend
+npm run dev
+
+Attendez de voir :
+"✓ Server is running on port 5000"
+"✓ Database connected successfully"
+
+
+ETAPE 3 : Terminal 2 - Frontend  
+-------------------------------
+cd C:\Users\P.ADJEI\Documents\Perso\RH\frontend
+npm run dev
+
+Attendez de voir :
+"VITE ready in XXXms"
+"Local: http://localhost:3000/"
+
+
+ETAPE 4 : Ouvrir le navigateur
+------------------------------
+http://localhost:3000
+
+
+========================================
+  SI CA NE FONCTIONNE TOUJOURS PAS
+========================================
+
+1. Verifiez que PostgreSQL est demarre
+2. Verifiez backend\.env (DATABASE_URL correcte)
+3. Arretez tous les terminaux (CTRL+C) et recommencez
+
+
+========================================
+  PREMIERS PAS DANS L'APPLICATION
+========================================
+
+1. Page de connexion s'affiche
+2. Pas encore de compte ? 
+   - Cliquez sur "Contactez le service RH"
+   - Ou utilisez Prisma Studio pour creer un utilisateur :
+     cd backend
+     npx prisma studio
+
+3. Creer un utilisateur admin :
+   - Table "User" -> Add record
+   - Table "Role" -> Chercher "ADMIN" 
+   - Table "UserRole" -> Lier user et role
+
+
+========================================
+  TOUT FONCTIONNE !
+========================================
+
+Vous devriez voir :
+- Page de connexion moderne avec le logo AGROCI
+- Couleurs : Vert (#4CAF50), Bleu (#1E3A5F), Orange (#FFA726)
+- Formulaires responsive
+
+
+Bon developpement ! 🚀
+
+
+
+
+
+
+

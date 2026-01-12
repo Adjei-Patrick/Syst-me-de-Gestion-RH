@@ -1,0 +1,88 @@
+╔══════════════════════════════════════════════════════════════════╗
+║         🔧 CORRECTION ERREUR 400 - Bad Request               ║
+╚══════════════════════════════════════════════════════════════════╝
+
+❌ ERREUR :
+   POST /api/registration/register → 400 (Bad Request)
+
+💡 CAUSE :
+   Le modèle 'RegistrationRequest' n'existe pas en base de données.
+   Les migrations Prisma n'ont pas été appliquées.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ SOLUTION : APPLIQUER LES MIGRATIONS
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📋 ÉTAPES À SUIVRE :
+
+1️⃣ ARRÊTEZ le serveur backend
+   → Pressez Ctrl+C dans le terminal du backend
+
+2️⃣ APPLIQUEZ les migrations
+   Copiez-collez ces 3 commandes dans le terminal backend :
+
+   cd backend
+   npx prisma migrate dev --name add_registration_request
+   npx prisma generate
+
+   ✅ Attendez de voir : "Prisma schema loaded from..."
+
+3️⃣ RELANCEZ le serveur backend
+
+   npm run dev
+
+   ✅ Attendez de voir : "✅ Database connected successfully"
+
+4️⃣ TESTEZ l'inscription
+   Allez sur : http://localhost:3000/register
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+💡 SI LA MIGRATION ÉCHOUE :
+
+   Utilisez cette alternative :
+
+   cd backend
+   npx prisma db push
+   npx prisma generate
+   npm run dev
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📝 ASTUCE POUR LES TESTS :
+
+   Utilisez un email différent à chaque test :
+   • test1@example.com
+   • test2@example.com
+   • nouveautest@example.com
+
+   Car une fois un email utilisé, vous ne pouvez pas le réutiliser
+   (l'application dit "Email déjà utilisé").
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎯 RÉSULTAT ATTENDU :
+
+   ✓ L'erreur 400 sera corrigée
+   ✓ Le formulaire d'inscription fonctionnera
+   ✓ Les demandes seront enregistrées en base
+   ✓ Les RH recevront des notifications
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📚 EN CAS DE PROBLÈME PERSISTANT :
+
+   1. Vérifiez que PostgreSQL est bien démarré
+   2. Vérifiez la variable DATABASE_URL dans backend/.env
+   3. Regardez les logs du backend pour plus de détails
+   4. Consultez TROUBLESHOOTING.md
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+
+
+
+

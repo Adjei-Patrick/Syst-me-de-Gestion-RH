@@ -1,0 +1,80 @@
+========================================
+  INSTALLATION AGROCI RH - STATUT
+========================================
+
+CE QUI EST FAIT :
+-----------------
+✓ Frontend installe (npm install)
+✓ tailwindcss-animate installe
+✓ frontend/.env cree
+✓ Logo AGROCI copie
+✓ backend/uploads/ cree
+✓ backend/logs/ cree
+✓ backend/.env cree (avec config par defaut)
+✓ Client Prisma genere
+
+
+CE QU'IL RESTE A FAIRE :
+------------------------
+
+1. CREER LA BASE DE DONNEES PostgreSQL
+   Option A - Avec pgAdmin :
+   - Ouvrir pgAdmin
+   - Clic droit sur "Databases"
+   - Create > Database
+   - Nom: agroci_rh
+   - Save
+
+   Option B - Ligne de commande (si vous connaissez votre mot de passe) :
+   - Ouvrir SQL Shell (psql)
+   - Entrer le mot de passe postgres
+   - Executer: CREATE DATABASE agroci_rh;
+
+2. CONFIGURER LE MOT DE PASSE DANS backend/.env
+   - Ouvrir: backend\.env
+   - Modifier la ligne DATABASE_URL avec votre VRAI mot de passe PostgreSQL
+   - Exemple: DATABASE_URL="postgresql://postgres:VOTRE_MOT_DE_PASSE@localhost:5432/agroci_rh?schema=public"
+
+3. EXECUTER LES MIGRATIONS PRISMA
+   Ouvrir un terminal dans le dossier backend et executer :
+   > cd backend
+   > npx prisma migrate dev --name init
+
+4. DEMARRER L'APPLICATION
+
+   Terminal 1 - Backend :
+   > cd backend
+   > npm run dev
+
+   Terminal 2 - Frontend :
+   > cd frontend
+   > npm run dev
+
+5. OUVRIR L'APPLICATION
+   - Frontend: http://localhost:3000
+   - Backend: http://localhost:5000
+   - Health Check: http://localhost:5000/api/health
+
+
+========================================
+NOTES IMPORTANTES :
+========================================
+
+- Le mot de passe par defaut "postgres" dans .env ne fonctionne pas
+- Vous devez le remplacer par votre VRAI mot de passe PostgreSQL
+- Une fois la base creee et le mot de passe configure, les migrations fonctionneront
+- Le backend cree automatiquement les roles et types d'absence au demarrage
+
+
+========================================
+BESOIN D'AIDE ?
+========================================
+
+Consultez :
+- README.md
+- GUIDE_INSTALLATION.md
+- LANCER_PROJET.md
+
+Ou dites-moi où vous bloquez !
+
+
